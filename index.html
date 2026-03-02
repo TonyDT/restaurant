@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no"
+    />
+    <title>简悦中餐 · 自助点餐</title>
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <div class="app">
+      <!-- 顶部栏 -->
+      <header class="app-header">
+        <div class="header-left">
+          <div class="restaurant-name-cn">简悦中餐</div>
+          <div class="restaurant-name-en">Jianyue Chinese Bistro</div>
+        </div>
+        <div class="header-actions">
+          <button class="admin-btn" id="adminToggleBtn" aria-label="后台管理">
+            <span class="admin-icon">⚙</span>
+            <span class="admin-text">后台</span>
+          </button>
+          <button class="cart-btn" id="cartBtn" aria-label="购物车">
+            <span class="cart-icon">
+              <!-- 简单购物车图标 -->
+              <span class="cart-handle"></span>
+              <span class="cart-body"></span>
+            </span>
+            <span class="cart-badge" id="cartBadge">0</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- 分类 Tab -->
+      <nav class="category-tabs" id="categoryTabs">
+        <!-- 由 JS 动态渲染 -->
+      </nav>
+
+      <!-- 菜单内容 -->
+      <main class="menu-container" id="menuContainer">
+        <!-- 由 JS 动态渲染 -->
+      </main>
+
+      <!-- 底部结算栏 -->
+      <footer class="bottom-bar">
+        <div class="total-info">
+          <span class="total-label">合计：</span>
+          <span class="total-amount" id="totalAmount">¥0.00</span>
+        </div>
+        <button class="checkout-btn" id="checkoutBtn" disabled>
+          去结算
+        </button>
+      </footer>
+
+      <!-- 购物车 / 结算弹层 -->
+      <section class="cart-modal hidden" id="cartModal" aria-hidden="true">
+        <div class="cart-modal-inner">
+          <header class="cart-modal-header">
+            <div class="cart-modal-title">
+              <span>购物车</span>
+              <small>确认您的菜品与扫码支付</small>
+            </div>
+            <button class="cart-modal-close" id="cartModalCloseBtn">×</button>
+          </header>
+
+          <div class="cart-modal-body" id="cartItemsContainer">
+            <!-- 购物车内容由 JS 渲染 -->
+          </div>
+
+          <div class="cart-modal-summary">
+            <div class="cart-summary-row">
+              <span>小计</span>
+              <span id="cartSubtotal">¥0.00</span>
+            </div>
+            <div class="cart-summary-row">
+              <span>服务说明</span>
+              <span>本店不收取服务费</span>
+            </div>
+          </div>
+
+          <div class="payment-section">
+            <div class="payment-header">
+              <span>扫码支付</span>
+              <small>暂为示意二维码，可接入真实支付</small>
+            </div>
+            <div class="payment-body">
+              <div class="payment-qr-wrapper">
+                <img
+                  src="https://api.qrserver.com/v1/create-qr-code/?size=220x220&data=DEMO-PAYMENT"
+                  alt="扫码支付示意二维码"
+                  class="payment-qr"
+                />
+              </div>
+              <div class="payment-info">
+                <p class="payment-amount">
+                  应付金额：<span id="payAmount">¥0.00</span>
+                </p>
+                <p class="payment-tip">
+                  请使用微信/支付宝扫码完成支付，前台核验付款后为您上菜。
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <footer class="cart-modal-footer">
+            <button class="secondary-btn" id="continueOrderBtn">
+              继续点餐
+            </button>
+            <button class="primary-btn" id="confirmOrderBtn">
+              确认订单
+            </button>
+          </footer>
+        </div>
+      </section>
+
+      <!-- 后台管理弹层 -->
+      <section class="admin-modal hidden" id="adminModal" aria-hidden="true">
+        <div class="admin-modal-inner">
+          <header class="admin-modal-header">
+            <div class="admin-modal-title">
+              <span>菜品管理后台</span>
+              <small>快速上架 / 调整菜品</small>
+            </div>
+            <button class="admin-modal-close" id="adminModalCloseBtn">×</button>
+          </header>
+
+          <div class="admin-modal-body">
+            <form id="adminForm" class="admin-form">
+              <div class="form-group">
+                <label for="adminCategory">分类</label>
+                <select id="adminCategory" required>
+                  <!-- 由 JS 填充已有分类 -->
+                </select>
+              </div>
+
+              <div class="form-group">
+                <label for="adminName">菜品名称</label>
+                <input
+                  type="text"
+                  id="adminName"
+                  placeholder="如：香煎牛小排"
+                  required
+                />
+              </div>
+
+              <div class="form-group">
+                <label for="adminPrice">价格（元）</label>
+                <input
+                  type="number"
+                  id="adminPrice"
+                  step="0.01"
+                  min="0"
+                  placeholder="如：68"
+                  required
+                />
+              </div>
+
+              <div class="form-group">
+                <label for="adminImage">图片地址（可选）</label>
+                <input
+                  type="url"
+                  id="adminImage"
+                  placeholder="不填则自动使用示意图"
+                />
+              </div>
+
+              <div class="form-group">
+                <label for="adminDesc">详细介绍</label>
+                <textarea
+                  id="adminDesc"
+                  rows="3"
+                  placeholder="如：慢火煎制，外酥里嫩，搭配秘制椒盐。"
+                ></textarea>
+              </div>
+
+              <button type="submit" class="primary-btn admin-submit-btn">
+                上架菜品
+              </button>
+            </form>
+
+            <section class="admin-preview">
+              <div class="admin-preview-header">
+                <span>实时预览</span>
+                <small>仅本机内存管理，无后端存储</small>
+              </div>
+              <div class="admin-preview-card">
+                <div class="dish-card">
+                  <div class="dish-image-skeleton"></div>
+                  <div class="dish-info">
+                    <div class="dish-name-price">
+                      <span class="dish-name" id="previewName">示例菜品</span>
+                      <span class="dish-price" id="previewPrice">¥88.00</span>
+                    </div>
+                    <p class="dish-desc" id="previewDesc">
+                      详细介绍会显示在这里，方便客人快速了解菜品特色。
+                    </p>
+                    <div class="dish-actions">
+                      <span class="dish-category-tag" id="previewCategory"
+                        >推荐</span
+                      >
+                      <div class="quantity-control quantity-control-disabled">
+                        <button type="button">-</button>
+                        <span>0</span>
+                        <button type="button">+</button>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </section>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <script src="./script.js"></script>
+  </body>
+</html>
+
